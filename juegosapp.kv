@@ -1,0 +1,361 @@
+#:set COLOR_FONDO_OSCURO [0.1, 0.1, 0.1, 1]
+#:set COLOR_PRIMARIO [0.2, 0.4, 0.8, 1]
+#:set COLOR_SECUNDARIO [0.15, 0.3, 0.6, 1]
+#:set COLOR_TEXTO_CLARO [0.9, 0.9, 0.9, 1]
+#:set COLOR_TEXTO_BTN [1, 1, 1, 1]
+#:set COLOR_FONDO_INPUT [0.2, 0.2, 0.2, 1]
+
+# --- Estilos Globales ---
+<Label>:
+    color: COLOR_TEXTO_CLARO
+
+<TextInput>:
+    background_color: COLOR_FONDO_INPUT
+    foreground_color: COLOR_TEXTO_CLARO
+    cursor_color: COLOR_PRIMARIO
+    font_size: '16sp'
+    padding: [10, 10, 10, 10]
+    multiline: False
+
+<Button>:
+    background_normal: ''
+    background_color: COLOR_SECUNDARIO
+    color: COLOR_TEXTO_BTN
+    font_size: '16sp'
+    bold: True
+
+# --- Estilos para el Desplegable (Spinner) ---
+<Spinner>:
+    background_normal: ''
+    background_color: COLOR_FONDO_INPUT
+    color: COLOR_TEXTO_CLARO
+    font_size: '16sp'
+    option_cls: 'SpinnerOption'
+
+<SpinnerOption@Button>:
+    background_color: COLOR_FONDO_INPUT
+    color: COLOR_TEXTO_CLARO
+    height: '44dp'
+    size_hint_y: None
+    font_size: '16sp'
+# --- Fin Estilos Globales ---
+
+
+# --- Gestor de Pantallas ---
+ScreenManager:
+    MainScreen:
+    EditorScreen:
+    DetailScreen:
+
+# --- Pantalla Principal (Leer y Buscar) ---
+<MainScreen>:
+    name: 'main'
+
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 10
+        spacing: 10
+        canvas.before:
+            Color:
+                rgba: COLOR_FONDO_OSCURO
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+        # --- Zona de Búsqueda ---
+        BoxLayout:
+            orientation: 'horizontal'
+            size_hint_y: None
+            height: '40dp'
+            spacing: 5
+            TextInput:
+                id: search_title
+                hint_text: 'Buscar por Título'
+            TextInput:
+                id: search_platform
+                hint_text: 'Buscar por Plataforma'
+            Button:
+                text: 'Buscar'
+                size_hint_x: 0.3
+                on_press: root.buscar_juegos()
+
+        # --- Zona de Filtros de Estado ---
+        BoxLayout:
+            orientation: 'horizontal'
+            size_hint_y: None
+            height: '40dp'
+            spacing: 5
+            Button:
+                text: 'Todos'
+                on_press: root.filtrar_por_status('Todos')
+            Button:
+                text: 'Pendiente'
+                on_press: root.filtrar_por_status('Pendiente')
+            Button:
+                text: 'Jugando'
+                on_press: root.filtrar_por_status('Jugando')
+            Button:
+                text: 'Completado'
+                on_press: root.filtrar_por_status('Completado')
+
+        # --- Zona de Lista de Juegos ---
+        ScrollView:
+            canvas.before:
+                Color:
+                    rgba: COLOR_FONDO_OSCURO
+                Rectangle:
+                    pos: self.pos
+                    size: self.size
+            GridLayout:
+                id: lista_juegos
+                cols: 1
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: 5
+                row_force_default: False
+                row_default_height: 0
+
+        # --- Botón de Añadir ---
+        Button:
+            text: 'Añadir Nuevo Juego'
+            size_hint_y: None
+            height: '48dp'
+            background_color: COLOR_PRIMARIO
+            on_press: root.manager.current = 'editor'
+            on_release: root.manager.get_screen('editor').preparar_para_crear()
+
+
+# --- Pantalla de Edición (Crear y Actualizar) ---
+<EditorScreen>:
+    name: 'editor'
+    current_game_id: None
+
+    BoxLayout:
+        orientation: 'vertical'
+        padding: 10
+        spacing: 10
+        canvas.before:
+            Color:
+                rgba: COLOR_FONDO_OSCURO
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+        Label:
+            id: editor_title
+            font_size: '22sp'
+            bold: True
+            halign: 'center'
+            size_hint_y: None
+            height: '40dp'
+
+        ScrollView:
+            GridLayout:
+                cols: 1
+                size_hint_y: None
+                height: self.minimum_height
+                spacing: 10
+
+                Label:
+                    text: 'Título:'
+                    halign: 'left'
+                    size_hint_y: None
+                    height: '25dp'
+                TextInput:
+                    id: title_input
+                    size_hint_y: None
+                    height: '44dp'
+
+                Label:
+                    text: 'Plataforma:'
+                    halign: 'left'
+                    size_hint_y: None
+                    height: '25dp'
+                TextInput:
+                    id: platform_input
+                    size_hint_y: None
+                    height: '44dp'
+
+                Label:
+                    text: 'Estado:'
+                    halign: 'left'
+                    size_hint_y: None
+                    height: '25dp'
+                Spinner:
+                    id: status_input
+                    text: 'Pendiente'
+                    values: ['Pendiente', 'Jugando', 'Completado', 'Abandonado']
+                    size_hint_y: None
+                    height: '44dp'
+
+                Label:
+                    text: 'URL de la Carátula (Link):'
+                    halign: 'left'
+                    size_hint_y: None
+                    height: '25dp'
+                TextInput:
+                    id: imageUrl_input
+                    size_hint_y: None
+                    height: '44dp'
+
+                # --- ¡CAMBIO! Campos fijos nuevos ---
+                Label:
+                    text: 'Horas Jugadas:'
+                    halign: 'left'
+                    size_hint_y: None
+                    height: '25dp'
+                    padding: [0, 10, 0, 0]
+                TextInput:
+                    id: horas_input
+                    hint_text: 'ej. 50 horas'
+                    size_hint_y: None
+                    height: '44dp'
+
+                Label:
+                    text: 'Personajes Favoritos:'
+                    halign: 'left'
+                    size_hint_y: None
+                    height: '25dp'
+                TextInput:
+                    id: personajes_input
+                    hint_text: 'ej. Kratos, Arthur Morgan'
+                    size_hint_y: None
+                    height: '44dp'
+                # --- Fin del Cambio ---
+
+        Label:
+            id: message_label
+            text: ''
+            color: [1, 0.5, 0, 1]
+            size_hint_y: 0.1
+
+        BoxLayout:
+            orientation: 'horizontal'
+            size_hint_y: None
+            height: '48dp'
+            spacing: 10
+
+            Button:
+                text: 'Guardar'
+                background_color: COLOR_PRIMARIO
+                on_press: root.guardar_juego()
+            Button:
+                text: 'Volver'
+                background_color: [0.4, 0.4, 0.4, 1]
+                on_press: root.manager.current = 'main'
+
+
+# --- Pantalla de Detalles ---
+<DetailScreen>:
+    name: 'details'
+    juego_info: {}
+
+    BoxLayout:
+        orientation: 'vertical'
+        canvas.before:
+            Color:
+                rgba: COLOR_FONDO_OSCURO
+            Rectangle:
+                pos: self.pos
+                size: self.size
+
+        ScrollView:
+            GridLayout:
+                cols: 1
+                size_hint_y: None
+                height: self.minimum_height
+                padding: 10
+                spacing: 15
+
+                AsyncImage:
+                    id: detail_image
+                    source: ''
+                    size_hint_y: None
+                    height: '250dp'
+                    allow_stretch: True
+                    keep_ratio: False
+
+                Label:
+                    id: detail_title
+                    text: "Título del Juego"
+                    font_size: '24sp'
+                    bold: True
+                    size_hint_y: None
+                    height: self.texture_size[1]
+
+                BoxLayout:
+                    size_hint_y: None
+                    height: '30dp'
+                    Label:
+                        id: detail_platform
+                        text: "Plataforma"
+                    Label:
+                        text: "-"
+                        size_hint_x: 0.1
+                    Label:
+                        id: detail_status
+                        text: "Estado"
+
+                BoxLayout:
+                    size_hint_y: None
+                    height: '2dp'
+                    canvas:
+                        Color:
+                            rgba: COLOR_PRIMARIO
+                        Rectangle:
+                            pos: self.pos
+                            size: self.size
+
+                # --- ¡CAMBIO! Área para nuevos campos fijos (2 columnas) ---
+                GridLayout:
+                    id: detail_static_fields
+                    cols: 2
+                    size_hint_y: None
+                    height: self.minimum_height
+                    spacing: 10
+                    padding: [0, 10]
+
+                    # --- Personajes a la izquierda ---
+                    Label:
+                        id: detail_personajes
+                        text: "Personajes Favoritos: N/A"
+                        font_size: '16sp'
+                        halign: 'left'
+                        valign: 'top'
+                        markup: True
+                        text_size: self.width, None
+                        size_hint_y: None
+                        height: self.texture_size[1]
+
+                    # --- Horas a la derecha ---
+                    Label:
+                        id: detail_horas
+                        text: "Horas Jugadas: N/A"
+                        font_size: '16sp'
+                        halign: 'left'
+                        valign: 'top'
+                        markup: True
+                        text_size: self.width, None
+                        size_hint_y: None
+                        height: self.texture_size[1]
+                # --- Fin del Cambio ---
+
+        BoxLayout:
+            orientation: 'horizontal'
+            size_hint_y: None
+            height: '48dp'
+            spacing: 10
+            padding: 10
+
+            Button:
+                text: 'Volver a la Lista'
+                background_color: [0.4, 0.4, 0.4, 1]
+                on_press: root.manager.current = 'main'
+            Button:
+                text: 'Borrar Juego'
+                background_color: [0.8, 0.2, 0.2, 1]
+                on_press: root.borrar_juego()
+            Button:
+                text: 'Editar'
+                background_color: COLOR_PRIMARIO
+                on_press: root.ir_a_editar()
